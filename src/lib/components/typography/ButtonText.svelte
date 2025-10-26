@@ -1,23 +1,15 @@
-<script>
-	/**
-	 * @typedef {Object} Props
-	 * @property {import('svelte').Snippet} [children]
-	 */
-
-	/** @type {Props} */
-	let { children } = $props();
+<script lang="ts">
+	interface Props {
+		children?: import('svelte').Snippet
+		align?: 'left' | 'center' | 'right'
+	}
+	let { children, align = 'center' }: Props = $props()
 </script>
 
-<h3 class="text">{@render children?.()}</h3>
-
-<style>
-	.text {
-		font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-		font-weight: 200;
-		font-size: smaller;
-		margin: 0.5em;
-		text-align: center;
-		color: #fff;
-		text-transform: uppercase;
-	}
-</style>
+<h3
+	class="font-light uppercase text-sm m-2 font-['Segoe_UI',Tahoma,Geneva,Verdana,sans-serif]"
+	class:text-left={align === 'left'}
+	class:text-center={align === 'center'}
+	class:text-right={align === 'right'}>
+	{@render children?.()}
+</h3>

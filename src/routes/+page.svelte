@@ -1,22 +1,23 @@
 <script lang="ts">
-	import { fade, slide } from 'svelte/transition'
 	import RoundButton from '$lib/components/RoundButton.svelte'
 	import BigHeader from '$lib/components/typography/BigHeader.svelte'
+	import ButtonText from '$lib/components/typography/ButtonText.svelte'
 	import Header from '$lib/components/typography/Header.svelte'
-	import { _handleSubmit } from './+page'
-	import { onMount } from 'svelte'
 	import Text from '$lib/components/typography/Text.svelte'
 	import { COLORS } from '$lib/theme/colors'
+	import { onMount } from 'svelte'
+	import { fade } from 'svelte/transition'
+	import { _handleSubmit } from './+page'
+	import type { Boardgame } from '$lib/types'
 
 	let mounted = $state(false)
-	interface Props {
-		username?: string
-	}
 
-	let { username = $bindable('') }: Props = $props()
+	let { data } = $props()
 
 	const duration = 1500
 	const delay = 600
+
+	let username = $state('')
 
 	onMount(() => {
 		mounted = true
@@ -29,9 +30,43 @@
 			errorMessage = e.body.message
 		})
 	}
+
+	const getImage = (boardgames: Boardgame[], index: number) => {
+		return [
+			boardgames[Math.floor(boardgames.length / 6) * 2].image,
+			boardgames[Math.floor(boardgames.length / 6) * 3].image,
+			boardgames[Math.floor(boardgames.length / 6) * 4].image,
+			boardgames[Math.floor(boardgames.length / 6) * 5].image
+		][index]
+	}
 </script>
 
-{#if mounted}
+{#snippet boardgamePreview(src: string)}
+	<img alt="boardgame preview" class="w-14 h-14 object-cover rounded-md" {src} />
+{/snippet}
+
+{#if data.loadedCollections.length}
+	<section>
+		<ul class="flex flex-col gap-4">
+			{#each data.loadedCollections as collection}
+				<li class="text-white">
+					<a href={`/list/${collection?.userId}`} class="p-2 grid gap-2 grid-cols-[auto_1fr]">
+						<figure class="grid grid-cols-2 grid-rows-2 gap-2">
+							{@render boardgamePreview(getImage(collection.boardgames, 0))}
+							{@render boardgamePreview(getImage(collection.boardgames, 1))}
+							{@render boardgamePreview(getImage(collection.boardgames, 2))}
+							{@render boardgamePreview(getImage(collection.boardgames, 3))}
+						</figure>
+						<div class="flex flex-col justify-center">
+							<ButtonText align="left">{collection?.userId}</ButtonText>
+							<Text align="left">{collection?.boardgames.length} games</Text>
+						</div>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{:else if mounted}
 	<form onsubmit={submit} class="flex justify-center" out:fade={{ duration: 500 }}>
 		<div class="container">
 			<div in:fade={{ delay: delay * 0, duration: duration + delay * 3 }}>

@@ -1,5 +1,6 @@
+import { browser } from '$app/environment'
 import { goto } from '$app/navigation'
-import { createBoardgameState } from '$lib/state/boardgames.svelte'
+import { getAllLoadedCollections } from '$lib/state/boardgames.svelte'
 import { error } from '@sveltejs/kit'
 import { validUserId } from '../lib/fn/validation'
 
@@ -14,9 +15,8 @@ export const _handleSubmit = async (event: Event & { currentTarget: EventTarget 
 }
 
 export const load = () => {
-	const data = createBoardgameState()
-	const userId = data.getUserId()
-	if (userId && validUserId(userId)) {
-		goto(`/list/${userId}`)
+	if (browser) {
+		return { loadedCollections: getAllLoadedCollections() }
 	}
+	return { loadedCollections: [] }
 }

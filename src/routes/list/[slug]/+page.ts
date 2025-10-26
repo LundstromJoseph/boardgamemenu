@@ -1,25 +1,16 @@
-import { browser } from '$app/environment'
-
 import { loadFromBgg } from '$lib/bgg/api'
 import { validUserId } from '$lib/fn/validation'
 import { createBoardgameState } from '$lib/state/boardgames.svelte'
 import { createLoadingState, type LoadingState } from '$lib/state/loading.svelte'
 import { error } from '@sveltejs/kit'
 
+export const ssr = false
+
 const loadBoardgames = async (userId: string, loadingState: LoadingState) => {
 	if (!validUserId(userId)) {
 		error(500, 'Cannot load boardgames')
 	}
-	if (browser) {
-		const boardgameState = createBoardgameState()
-		if (boardgameState.getUserId() !== userId || !boardgameState.getBoardgames().length) {
-			boardgameState.clear()
-			const { boardgames } = await loadFromBgg(userId, loadingState)
-			boardgameState.load(boardgames, userId)
-		}
-		return boardgameState
-	}
-	return createBoardgameState()
+	return createBoardgameState(userId, () => loadFromBgg(userId, loadingState))
 }
 
 export const load = async ({ params }) => {
